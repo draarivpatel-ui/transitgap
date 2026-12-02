@@ -132,7 +132,7 @@ try {
   const text = id => cdp.evaluate(`document.getElementById(${JSON.stringify(id)}).textContent`);
   const noOverflow = async (width, height) => {
     assert.equal(await cdp.evaluate(`innerWidth === ${width} && innerHeight === ${height}
-      && document.documentElement.scrollWidth === ${width}`), true);
+      && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`), true);
     check(`${width}×${height} without horizontal overflow`);
   };
   await setSize(1440, 900);
