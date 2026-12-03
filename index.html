@@ -6,7 +6,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3e9">
   <meta name="description" content="A synthetic transit equity workbench for comparing frequency and bus stop shade under a fixed budget.">
-  <title>TransitGap</title>
+  <title>TransitGap | Bus frequency and shelter equity under a fixed budget</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TransitGap">
+  <meta property="og:title" content="TransitGap | Bus frequency and shelter equity under a fixed budget">
+  <meta property="og:description" content="Compare a peak-corridor bus plan with the best use of the same buses and shelters in three synthetic cities. See who gains, who still waits, and why inequality can worsen while access rises.">
+  <meta property="og:url" content="https://aariv.xyz/transitgap/">
+  <meta property="og:image" content="https://aariv.xyz/transitgap/docs/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TransitGap workbench on the Sunbelt suburb scenario, with a headline about a fixed bus budget, four access measures with baseline comparisons, and the top of the 30-minute access map">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/app.js"></script>
@@ -25,6 +36,7 @@
       </nav>
     </header>
     <main>
+      <h2 class="pitch">A fixed bus budget spent on the peak corridor leaves the neighborhoods that depend on transit far from a hospital, a grocery store and school</h2>
       <div id="workbench" tabindex="-1">
         <noscript><p>This workbench needs JavaScript to calculate synthetic routes on your device.</p></noscript>
         <section class="scenario-bar" aria-label="Scenario settings">
@@ -42,6 +54,7 @@
         <section class="comparison" aria-label="Plan comparison">
           <div class="comparison-title"><h2 id="city-title"></h2><span id="capacity" class="capacity"></span></div>
           <dl id="metrics" class="metrics"></dl>
+          <p class="metric-note"><span>Baseline is the starting schedule, with buses concentrated on the peak corridor. Plan is the best use of the same buses and shelters. The access Gini can worsen while access rises, because the plan is chosen on a combined score of trip time, inequality and heat-exposed waiting.</span></p>
         </section>
         <div class="workspace">
           <section class="atlas" aria-labelledby="map-title">
