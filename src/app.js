@@ -458,7 +458,7 @@ $('coop-md').addEventListener('click', () => {
 });
 $('coop-json').addEventListener('click', () => {
   download(actionBriefJson(state.city, state.options, state.coop.ev), 'json', 'application/json', `${state.city.id}-coop-brief`);
-  $('coop-status').textContent = 'Prepared the signed brief. Its SHA-256 covers every field above it.';
+  $('coop-status').textContent = 'Prepared the digest-checked brief. Its SHA-256 covers every field above it.';
 });
 $('coop-copy').addEventListener('click', async () => {
   const text = actionBrief(state.city, state.coop.ev);

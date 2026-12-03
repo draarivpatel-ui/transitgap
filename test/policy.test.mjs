@@ -447,7 +447,7 @@ test('hash encode omits custom defaults and default city', () => {
   assert.equal(encoded, 'scenario=custom');
 });
 
-// Signed policy export
+// Digest-checked policy export
 
 for (const city of CITIES) {
   test(`${city.id}/policy JSON is deterministic and digest-verified`, async () => {
@@ -499,6 +499,9 @@ for (const city of CITIES) {
     assert.ok(md.includes(sha256Hex(canonical(payload))));
     assert.match(md, /Synthetic planning model output/);
     assert.match(md, /not real-agency figures/i);
+    assert.match(md, /not a signature or proof of authorship/);
+    assert.match(md, /a deliberate editor can recompute it/);
+    assert.match(md, /Deterministic replay checks model consistency, not authorship/);
     assert.ok(md.includes('`$'));
     assert.ok(md.includes(`#scenario=express`));
     assert.ok(md.includes(city.label));

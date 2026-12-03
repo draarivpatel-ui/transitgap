@@ -13,9 +13,13 @@ npm run benchmark
 npm run test:browser
 ```
 
-Use Node.js 22 or newer. The local server prints the URL and serves `/transitgap/`. The browser check uses headless Chrome with a temporary profile; set `CHROME_PATH` when Chrome is installed in a different location. No install step or npm dependencies are needed.
+Use Node.js 22 or newer. The local server prints the URL and serves `/transitgap/`. The browser check uses headless Chrome with a temporary profile and checks standard macOS and Linux install paths; set `CHROME_PATH` when Chrome is installed in a different location. No install step or npm dependencies are needed.
 
 On a public host, serve this directory over HTTPS with the `/transitgap/` prefix and a trailing slash on the entry URL. The service worker precaches only the same-origin application shell. Change its cache version in `sw.js` whenever a cached resource changes. The HTML enforces a CSP from a meta tag; when supported, also send the CSP header from `test/serve.mjs` including `frame-ancestors 'none'`, which cannot be set by a meta tag.
+
+### Release evidence checklist
+
+A release claim needs one retained evidence set at an exact commit SHA. Record the working-tree status, Node version, Chrome or Chromium version, command start time, and the path to each raw result. Run `npm test`, `npm run benchmark`, and `npm run test:browser`. Keep the unit-test output with its pass and fail counts, the benchmark output, the browser-check output, and the screenshots it writes. If Chrome or Chromium is unavailable, record `BROWSER_NOT_RUN`; a unit-test pass or static source contract is not browser evidence.
 
 ## Compare two plans
 
@@ -29,7 +33,7 @@ On a public host, serve this directory over HTTPS with the `/transitgap/` prefix
 - Six deterministic scenarios sit below the workbench: baseline today, a dedicated bus rapid lane, peak headway halving, a late-night service floor, a feeder micro-shuttle and a cross-town express link, plus a slider-driven custom package (headway multiplier, speed gain, fare subsidy, added-service cap).
 - The comparator reports population-weighted access delta, access Gini, Atkinson index (inequality aversion 0.5), top-bottom 20:20 and Palma ratios, dependent coverage, jobs inside 30 and 45 minutes, annual package cost and equity lift per `$1M` of annual cost. All costs are planning-model unit rates, not real-agency figures.
 - Paired maps and reach-time bands (15, 30, 45 and 60 minutes) contrast the baseline network with the selected scenario for the inspector's neighborhood. The leverage table ranks single-corridor upgrades by equity gain per dollar.
-- The address-bar hash (`#scenario=...`) bookmarks a preset or slider package for a deterministic reload. One-click exports produce a comparator CSV, a Markdown brief and a signed JSON impact bundle whose SHA-256 digest covers the canonical inputs and outputs; the in-page verifier replays the model and flags edits. Hashing uses a pure-JavaScript SHA-256 implementation, so verification works without Web Crypto.
+- The address-bar hash (`#scenario=...`) bookmarks a preset or slider package for a deterministic reload. One-click exports produce a comparator CSV, a Markdown brief and a digest-checked JSON impact bundle whose SHA-256 digest covers the canonical inputs and outputs; the in-page verifier rechecks the digest and replays the model. Hashing uses a pure-JavaScript SHA-256 implementation, so verification works without Web Crypto.
 - The "Verify math" button runs the in-page self-test suite: weighted-Gini bounds, population-weight conservation, intervention dominance invariants, SHA-256 known-answer vectors, URL hash round-trips, CSV injection escaping and digest tamper detection, with a live pass/fail badge.
 
 ## Community shuttle co-op
@@ -40,7 +44,7 @@ Residents, schools and senior centers in a transit desert can plan a volunteer c
 - The loop is added as one more two-way line in the same street and transit graph, so walking to a pickup, waiting, riding and transferring to a bus all come out of the existing Dijkstra search. A leg takes `ceil(blocks * block meters / 450) + 1` minutes, the round trip is `2 * legs + 8` minutes of turnaround, headway is `round trip / vehicles` and the wait is half the headway.
 - "Suggest the best loop" tries every destination with every single pickup and every pair (144 loops per city) and keeps the one that adds the most service pairs within 30 minutes for transit-dependent and senior residents, with a large bonus for each neighborhood brought back within 45 minutes of the hospital.
 - The planner reports 30-minute access, access Gini, residents gaining a service, neighborhoods over 45 minutes from the hospital, the ten-minute walk shed around pickups, driver shifts, weekly seats and seats per priority resident.
-- The Community Action Brief copies to the clipboard or downloads as Markdown (route, modeled gains, per-neighborhood table, volunteer plan and a safety checklist) or as JSON with a SHA-256 digest over the payload. The host organization name is stripped of markup before it reaches the brief.
+- The Community Action Brief copies to the clipboard or downloads as Markdown (route, modeled gains, per-neighborhood table, volunteer plan and a safety checklist) or as JSON with a SHA-256 digest over the payload. The host organization name is converted to plain text before it reaches the brief: complete HTML-style tags, control characters and Markdown punctuation are removed.
 - "Methodology and lessons" opens a drawer with the equations, the search rule, lessons from the build and the model's limits.
 
 Suggested loops with the default two vehicles, six seats, three hours a day (heat advisory, expected waiting, optimized bus plan):
@@ -77,9 +81,9 @@ The benchmark below uses the heat advisory and expected waiting in each syntheti
 
 In the rural county six neighborhoods are over 45 minutes from the hospital under every feasible allocation. Far Mesa's independent minimum is 127.4 minutes; the selected plan takes 132.4 minutes from there. Better county-wide access does not eliminate that gap.
 
-Audit JSON embeds the synthetic city, settings, allocation, outputs and SHA-256 over canonical UTF-8 payload bytes. The verifier checks the digest, requires a known scenario definition, recomputes the results and compares the canonical payload. The digest is not a signature. GeoJSON emits counterclockwise polygons in a fictitious Pacific coordinate frame with a `synthetic` flag. CSV quotes every cell and neutralizes formula-like text.
+Audit JSON embeds the synthetic city, settings, allocation, outputs and SHA-256 over canonical UTF-8 payload bytes. The verifier checks the digest, requires a known scenario definition, recomputes the results and compares the canonical payload. The digest is tamper evidence, not a signature or proof of authorship. A deliberate editor can change the payload and recompute the digest; deterministic replay can still catch values that do not come from the shipped model, but it cannot authenticate who wrote the file. GeoJSON emits counterclockwise polygons in a fictitious Pacific coordinate frame with a `synthetic` flag. CSV quotes every cell and neutralizes formula-like text.
 
-The policy impact bundle signs the same way: a canonical payload of city, options, scenario selection, every evaluated intervention, the leverage ranking and unit costs, hashed with the pure-JavaScript SHA-256 in `src/sha256.js`. `verifyPolicyJson` rechecks the digest and deterministically replays every scenario before accepting a file.
+The policy impact bundle uses the same digest check: a canonical payload of city, options, scenario selection, every evaluated intervention, the leverage ranking and unit costs, hashed with the pure-JavaScript SHA-256 in `src/sha256.js`. `verifyPolicyJson` rechecks the digest and deterministically replays every scenario before accepting a file.
 
 ## Screens
 

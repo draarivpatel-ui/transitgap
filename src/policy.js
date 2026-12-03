@@ -206,7 +206,7 @@ export function policyMarkdown(city, options, selection) {
     ``,
     `Bookmark: \`#${encodeScenario({ preset: payload.selection.preset, custom: payload.selection.custom, cityId: city.id }, CITIES[0].id)}\``,
     ``,
-    `Replaying the exported JSON recomputes every metric from the network definition. The digest detects edits but is not a signature.`
+    `Replaying the exported JSON recomputes every metric from the network definition. The digest is tamper evidence, not a signature or proof of authorship; a deliberate editor can recompute it. Deterministic replay checks model consistency, not authorship.`
   ];
   return lines.join('\n') + '\n';
 }

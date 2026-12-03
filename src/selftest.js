@@ -164,7 +164,7 @@ const CHECKS = [
     }
   },
   {
-    id: 'audit-roundtrip', name: 'Signed audit verifies on replay', async: true,
+    id: 'audit-roundtrip', name: 'Digest-checked audit verifies on replay', async: true,
     run: async () => {
       const audit = await buildAudit(CITIES[0], BASIC, 'optimized');
       const result = await verifyAudit(audit);

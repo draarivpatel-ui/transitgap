@@ -83,7 +83,7 @@
             <button type="button" id="coop-learn" aria-haspopup="dialog">Methodology and lessons</button>
             <button type="button" id="coop-copy">Copy brief</button>
             <button type="button" id="coop-md">Action brief .md</button>
-            <button type="button" id="coop-json">Signed brief .json</button>
+            <button type="button" id="coop-json">Digest-checked brief .json</button>
             <button type="button" id="coop-suggest" class="primary">Suggest the best loop</button>
           </div>
         </div>
@@ -151,7 +151,7 @@
             <button type="button" id="verify-open" aria-expanded="false" aria-controls="verify">Verify math</button>
             <button type="button" data-policy-export="csv">Comparator CSV</button>
             <button type="button" data-policy-export="md">Brief Markdown</button>
-            <button type="button" class="primary" data-policy-export="json">Signed impact JSON</button>
+            <button type="button" class="primary" data-policy-export="json">Digest-checked impact JSON</button>
             <label class="verify-label" for="policy-file">Verify impact JSON</label><input type="file" id="policy-file" accept=".json,application/json">
           </div>
         </div>
@@ -184,7 +184,7 @@
         <div class="compare-scroll"><table id="leverage" class="leverage"></table></div>
         <details class="cost-notes"><summary>Metric definitions and planning-model unit costs</summary>
           <p>Weighted access delta is the scenario minus baseline mean access score, weighted by population. Equity lift combines the Gini reduction with the bottom-quintile access gain and is reported per million dollars of annual package cost. The 20:20 ratio divides top-quintile mean access by bottom-quintile mean access; the Atkinson index uses inequality aversion 0.5. The Palma index compares the richest ten percent with the poorest forty. Dependent coverage counts zero-car, low-income and senior residents.</p>
-          <p>Unit costs: $90 per bus-hour, 365 service days per year, $42,000 per lane-kilometre per year, $150,000 fixed annual cost per new line, $6,000 per added shelter per year. All are planning-model rates for comparing scenarios, not real-agency figures. A scenario saved in the address bar hash reloads the same inputs; the signed JSON export hashes the canonical inputs and outputs so any edit to the file fails verification.</p>
+          <p>Unit costs: $90 per bus-hour, 365 service days per year, $42,000 per lane-kilometre per year, $150,000 fixed annual cost per new line, $6,000 per added shelter per year. All are planning-model rates for comparing scenarios, not real-agency figures. A scenario saved in the address bar hash reloads the same inputs; the digest-checked JSON export hashes the canonical inputs and outputs so a file whose payload and digest no longer match fails verification.</p>
         </details>
         <p id="policy-status" class="hint" role="status"></p>
       </section>

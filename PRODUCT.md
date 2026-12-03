@@ -20,4 +20,4 @@ Compare bus frequency and stop shade under a fixed budget, and compare named pol
 
 ## Capabilities and Constraints
 
-Use synthetic scenarios only, state assumptions plainly, allow independent replay, and keep the first-load shell available offline. Support native keyboard controls and focused map neighborhoods without global single-character shortcuts. Scenario bookmarking lives in the URL hash; signed exports verify with a pure-JavaScript SHA-256 and deterministic replay, never a network call.
+Use synthetic scenarios only, state assumptions plainly, allow independent replay, and keep the first-load shell available offline. Support native keyboard controls and focused map neighborhoods without global single-character shortcuts. Scenario bookmarking lives in the URL hash; digest-checked exports verify with a pure-JavaScript SHA-256 and deterministic replay, never a network call.

@@ -47,10 +47,17 @@ for (const [field, [lo, hi]] of Object.entries(COOP_LIMITS).filter(([f]) => f !=
 }
 
 test('cleanHost strips markup, control characters and Markdown syntax', () => {
-  assert.equal(cleanHost('<b>Senior *Center*</b>\n#1 | [x]'), 'bSenior Center/b 1 x');
+  assert.equal(cleanHost('<b>Senior *Center*</b>\n#1 | [x]'), 'Senior Center 1 x');
   assert.equal(cleanHost(null), '');
   assert.equal(cleanHost('a'.repeat(200)).length, MAX_HOST);
   assert.equal(cleanHost('  Library   Teen  Group '), 'Library Teen Group');
+});
+
+test('cleanHost removes complete HTML-style tags without joining neighboring words', () => {
+  assert.equal(cleanHost('Willow <b>Senior</b> Center'), 'Willow Senior Center');
+  assert.equal(cleanHost('<em title="1 > 0">Library</em>'), 'Library');
+  assert.equal(cleanHost('<strong>North<br>Center</strong>'), 'North Center');
+  assert.equal(cleanHost('<!-- hidden -->Oak <!-- note -->Center'), 'Oak Center');
 });
 
 for (const city of CITIES) {
@@ -192,7 +199,7 @@ for (const city of CITIES) {
 
   test(`${city.id}: action brief carries the route, gains and safety checklist`, () => {
     const fit = fits.get(city.id);
-    const ev = evaluateCoop(city, fit.plan, BASIC, { pickups: ids(city).slice(0, 2), anchor: 'hospital', host: 'Maple <Senior> Center' });
+    const ev = evaluateCoop(city, fit.plan, BASIC, { pickups: ids(city).slice(0, 2), anchor: 'hospital', host: 'Maple <b>Senior</b> Center' });
     const md = actionBrief(city, ev);
     assert.match(md, /^# Community Action Brief/);
     assert.ok(md.includes('Prepared for Maple Senior Center.'));
@@ -203,7 +210,7 @@ for (const city of CITIES) {
     assert.ok(!/[\u2013\u2014]/.test(md));
   });
 
-  test(`${city.id}: signed brief JSON digest covers the payload`, () => {
+  test(`${city.id}: digest-checked brief JSON digest covers the payload`, () => {
     const fit = fits.get(city.id);
     const ev = evaluateCoop(city, fit.plan, BASIC, { pickups: [ids(city)[1]], anchor: 'jobs' });
     const doc = JSON.parse(actionBriefJson(city, BASIC, ev));

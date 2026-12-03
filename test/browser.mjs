@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { verifyAudit } from '../src/audit.js';
 import { verifyPolicyJson } from '../src/policy.js';
 import { sha256Hex } from '../src/sha256.js';
+import { requireChromePath } from './chrome-path.mjs';
 import { serve } from './serve.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = requireChromePath();
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let passed = 0;
 const check = label => { passed++; console.log(`PASS ${label}`); };
@@ -86,12 +87,18 @@ try {
   let launchError;
   chrome = spawn(CHROME, ['--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check',
     '--disable-background-networking', '--disable-component-update', '--no-proxy-server',
-    `--user-data-dir=${join(scratch, 'profile')}`, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore' });
+    `--user-data-dir=${join(scratch, 'profile')}`, '--remote-debugging-port=0', 'about:blank'],
+    { stdio: ['ignore', 'ignore', 'pipe'] });
   chromeExit = once(chrome, 'exit').catch(() => {});
   chrome.on('error', error => { launchError = error; });
+  let chromeStderr = '';
+  chrome.stderr.on('data', part => { chromeStderr = (chromeStderr + part).slice(-2000); });
   const portFile = join(scratch, 'profile', 'DevToolsActivePort');
   const port = await until(async () => {
     if (launchError) throw launchError;
+    if (chrome.exitCode !== null) {
+      throw new Error(`Chrome exited early (${chrome.exitCode})${chromeStderr.trim() ? `: ${chromeStderr.trim()}` : ''}`);
+    }
     return readFile(portFile, 'utf8').then(text => text.split('\n')[0], () => null);
   }, 'Chrome debugging port');
   const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page');
@@ -135,10 +142,26 @@ try {
       && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`), true);
     check(`${width}×${height} without horizontal overflow`);
   };
+  const assertTargetSizes = async label => {
+    const small = await cdp.evaluate(`(() => {
+      const controls = document.querySelectorAll('button, select, input[type="time"], input[type="text"], input[type="number"], nav a, .row-pick');
+      return [...controls].flatMap(el => {
+        const style = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        if ((r.width === 0 && r.height === 0) || style.display === 'none' || style.visibility === 'hidden') return [];
+        if (r.width >= 43.5 && r.height >= 43.5) return [];
+        const classText = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().replace(/\s+/g, '.') : '';
+        return [{ control: el.tagName.toLowerCase() + (el.id ? '#' + el.id : classText), width: r.width, height: r.height }];
+      });
+    })()`);
+    assert.deepEqual(small, []);
+    check(`${label} computed controls meet the 44px target contract`);
+  };
   await setSize(1440, 900);
   await cdp.call('Page.navigate', { url: home });
   await loaded();
   await noOverflow(1440, 900);
+  await assertTargetSizes('Desktop');
   await until(() => cdp.evaluate(`navigator.serviceWorker.controller && document.querySelector('#offline').textContent === 'Offline ready'`), 'offline cache installed');
   await save('desktop');
   await click('[data-layer="change"]');
@@ -257,7 +280,7 @@ try {
       await until(async () => /failed \(digest\)/.test(await text('policy-status')), 'tamper detection');
     }
   }
-  check('Signed policy exports download, verify in page and detect tampering');
+  check('Digest-checked policy exports download, verify in page and detect tampering');
 
   await until(() => cdp.evaluate(`/Searched 144 loops for Rural county/.test(document.querySelector('#coop-status').textContent)
     && document.querySelectorAll('#coop-map [data-neighborhood]').length === 8
@@ -287,14 +310,14 @@ try {
     const content = await readFile(join(downloads, name), 'utf8');
     if (ext === 'md') {
       assert.match(content, /^# Community Action Brief: Rural county/);
-      assert.ok(content.includes('Prepared for Willow bSenior/b Center.'));
+      assert.ok(content.includes('Prepared for Willow Senior Center.'));
     } else {
       const { sha256, ...payload } = JSON.parse(content);
       assert.equal(sha256, sha256Hex(JSON.stringify(payload)));
       assert.equal(payload.coop.vehicles, 4);
     }
   }
-  check('Community Action Brief downloads as Markdown and signed JSON with an escaped host name');
+  check('Community Action Brief downloads as Markdown and digest-checked JSON with a plain-text host name');
   await click('#coop-copy');
   await until(async () => /Copied|blocked/.test(await text('coop-status')), 'copy status');
   await click('#coop-learn');
@@ -329,6 +352,7 @@ try {
   await cdp.call('Emulation.setEmulatedMedia', { media: '' });
   await setSize(390, 844);
   await noOverflow(390, 844);
+  await assertTargetSizes('Mobile');
   await click('#presets [data-preset="shuttle"]');
   await until(() => cdp.evaluate(`document.querySelector('#compare tr.current')?.dataset.scenario === 'shuttle'`), 'mobile preset');
   await noOverflow(390, 844);

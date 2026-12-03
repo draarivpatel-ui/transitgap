@@ -24,9 +24,53 @@ const clampInt = (value, [lo, hi], fallback) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
 };
 
+function stripHtmlTags(text) {
+  let out = '';
+  for (let i = 0; i < text.length;) {
+    if (text.startsWith('<!--', i)) {
+      const end = text.indexOf('-->', i + 4);
+      if (end !== -1) {
+        out += ' ';
+        i = end + 3;
+        continue;
+      }
+    }
+    if (text[i] !== '<') {
+      out += text[i];
+      i++;
+      continue;
+    }
+    let start = i + 1;
+    if (text[start] === '/') start++;
+    if (!/[A-Za-z]/.test(text[start] ?? '')) {
+      out += text[i];
+      i++;
+      continue;
+    }
+    let end = start;
+    let quote = null;
+    while (end < text.length) {
+      const ch = text[end];
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === '>') break;
+      end++;
+    }
+    if (end >= text.length) {
+      out += text[i];
+      i++;
+      continue;
+    }
+    out += ' ';
+    i = end + 1;
+  }
+  return out;
+}
+
 export function cleanHost(value) {
-  const cleaned = String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/[<>`*_[\]#|\\]/g, '')
-    .replace(/\s+/g, ' ').trim();
+  const cleaned = stripHtmlTags(String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' '))
+    .replace(/[<>`*_[\]#|\\]/g, '').replace(/\s+/g, ' ').trim();
   return Array.from(cleaned).slice(0, MAX_HOST).join('');
 }
 
