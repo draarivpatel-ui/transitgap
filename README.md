@@ -15,6 +15,8 @@ npm run test:browser
 
 Use Node.js 22 or newer. The local server prints the URL and serves `/transitgap/`. The browser check uses headless Chrome with a temporary profile and checks standard macOS and Linux install paths; set `CHROME_PATH` when Chrome is installed in a different location. No install step or npm dependencies are needed.
 
+`npm test` runs 622 tests in `test/*.test.mjs`. All 622 pass and 0 fail on Node v26.8.1 (checked 2026-12-03). The script uses the dot reporter, which prints one dot per test and no totals, so run `node --test test/*.test.mjs` when you need the counts. `npm run test:browser` passes 27 checks in headless Chrome.
+
 On a public host, serve this directory over HTTPS with the `/transitgap/` prefix and a trailing slash on the entry URL. The service worker precaches only the same-origin application shell. Change its cache version in `sw.js` whenever a cached resource changes. The HTML enforces a CSP from a meta tag; when supported, also send the CSP header from `test/serve.mjs` including `frame-ancestors 'none'`, which cannot be set by a meta tag.
 
 ### Release evidence checklist

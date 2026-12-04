@@ -12,4 +12,4 @@ In the midsize rail city, coverage rises from forty two to fifty four percent wh
 
 The methods panel spells out every assumption. Exports write GeoJSON, an equity CSV, and an audit JSON carrying a SHA-256 digest. Feeding the file back verifies the digest and replays every result deterministically.
 
-A one page council brief renders in English and Spanish and prints standalone. Three hundred fifty one model tests pass, and every city is labeled synthetic demonstration data. TransitGap makes the equity trade-offs explicit, then proves its work.
+A one page council brief renders in English and Spanish and prints standalone. Six hundred twenty two model tests pass, and every city is labeled synthetic demonstration data. TransitGap makes the equity trade-offs explicit, then proves its work.

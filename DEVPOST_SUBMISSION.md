@@ -50,7 +50,11 @@ Each city has 8 neighborhoods and 4 services.
 node --input-type=module -e "import('./src/cities.js').then(m => console.log(m.CITIES.map(c => c.label + ' has ' + c.neighborhoods.length + ' neighborhoods and ' + c.services.length + ' services').join('; ')))"
 ```
 
-The first screen loads about 170 KB in total (18.9 KB of HTML, 27.0 KB of CSS and 127 KB of JavaScript, before compression). This was measured once from the network log of a headless Chrome session on 2026-12-03 and has no repo command.
+The first screen requests 16 files that total 170,893 bytes on disk before compression, made up of 19,029 bytes of HTML, 27,491 bytes of CSS, 122,988 bytes of JavaScript in 12 modules and 385 bytes of SVG.
+
+```sh
+wc -c index.html style.css mark.svg src/*.js
+```
 
 ## Screenshots
 
@@ -71,6 +75,8 @@ The first screen loads about 170 KB in total (18.9 KB of HTML, 27.0 KB of CSS an
 ## Demo video
 
 `video/narration.txt` and `video/steps.json` hold the narration and the timed click script. No video has been rendered or published yet, so do not link one on the Devpost page until it exists.
+
+The click script replays at 1920 by 1080 with every target hit and no console error (87 of 87 steps in the station step verifier, checked 2026-12-03), and it reads no file from the recording machine. Its click times were measured against an earlier narration recording, so measure them again after the narration audio is synthesized.
 
 ## AI tool assistance disclosure
 
