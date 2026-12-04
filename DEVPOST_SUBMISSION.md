@@ -12,8 +12,9 @@ TransitGap compares a city's peak-corridor bus plan with the best use of the sam
 
 A transit agency has a fixed budget of bus hours and a small number of shelters to place. Spending it on the peak corridor raises the citywide average while leaving some neighborhoods far from a hospital, a grocery store, a high school or a job center. A citywide average hides that gap. TransitGap puts the baseline and the best alternative side by side, measures who gains and who does not, and keeps every assumption visible.
 
-## Three capabilities
+## Four capabilities
 
+- **A 30 second judge proof.** The **Run 30s Judge Demo** button replays the real routing and optimizer model across all three synthetic cities. The live proof card reports computed 30-minute access, mean trip time, access Gini and an equity verdict from each exact replay rather than a canned demo result.
 - **Exact allocation under a fixed budget.** The optimizer enumerates every feasible fleet allocation, places each shelter where it cuts the most modeled heat exposure, and reports the plan against the baseline on 30-minute access, mean trip time, the access Gini and heat-exposed waiting. It also states when one measure gets worse while the combined score improves.
 - **Equity measures a judge can recompute.** A neighborhood inspector shows resident shares, trip times to each service and the best hospital time that any plan within the budget can reach. The policy lab compares six named scenarios and a custom package on weighted access, the Gini, the Atkinson index, the top-to-bottom quintile ratio, the Palma ratio, dependent coverage and cost.
 - **Exports that verify themselves.** The page exports GeoJSON, an equity CSV and an audit JSON that carries a SHA-256 digest. Importing a file rechecks the digest and replays the model before accepting it. A council brief prints in English and Spanish, and a volunteer shuttle co-op planner finds the loop that reaches the most transit-dependent and senior residents.

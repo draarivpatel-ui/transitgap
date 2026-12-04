@@ -25,6 +25,7 @@ A release claim needs one retained evidence set at an exact commit SHA. Record t
 
 ## Compare two plans
 
+- The **Run 30s Judge Demo** button replays the real routing and optimizer model across all three synthetic cities. Its live proof card reports computed 30-minute access, mean trip time, access Gini and an equity verdict from each exact replay, without changing the workbench allocation.
 - Choose the Sunbelt suburb, a midsize rail-and-feeder city, or a rural county. Switch between expected and timetable waiting; the latter takes a local departure clock time.
 - Switch the map between baseline, plan and change. Click or keyboard-activate a neighborhood, or select it from the dropdown. The map color is backed by a numeric count of reachable services.
 - Exchange buses between routes or move shelters without breaking the caps. Restore the optimizer to undo manual changes. Rail frequency is not part of the transit agency's synthetic bus budget.

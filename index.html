@@ -37,6 +37,18 @@
     </header>
     <main>
       <h2 class="pitch">A fixed bus budget spent on the peak corridor leaves the neighborhoods that depend on transit far from a hospital, a grocery store and school</h2>
+      <div class="judge-demo" role="group" aria-label="30 second judge demonstration">
+        <button type="button" id="run-judge-demo" class="primary" aria-controls="judge-proof">Run 30s Judge Demo</button>
+        <div id="judge-proof" class="judge-proof" role="status" aria-live="polite">
+          <p id="judge-status">Ready to replay the real routing and optimizer model across all three synthetic cities.</p>
+          <dl class="judge-metrics">
+            <div><dt>City</dt><dd id="judge-city">Pending</dd></div>
+            <div><dt>30-min access</dt><dd id="judge-coverage">Pending</dd></div>
+            <div><dt>Mean trip</dt><dd id="judge-mean">Pending</dd></div>
+            <div><dt>Equity verdict</dt><dd id="judge-verdict">Pending</dd></div>
+          </dl>
+        </div>
+      </div>
       <div id="workbench" tabindex="-1">
         <noscript><p>This workbench needs JavaScript to calculate synthetic routes on your device.</p></noscript>
         <section class="scenario-bar" aria-label="Scenario settings">

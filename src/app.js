@@ -26,6 +26,11 @@ const n = (value, digits = 1) => value.toFixed(digits);
 const pct = value => `${n(value * 100, 0)}%`;
 const signed = (value, digits = 1) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${n(Math.abs(value), digits)}`;
 const short = value => n(value).replace(/\.0$/, '');
+const JUDGE_STAGE_MS = 10000;
+const JUDGE_TOTAL_MS = 30000;
+let judgeTimers = [];
+let judgeRunning = false;
+let judgeResults = [];
 
 function setSelected(id) {
   state.selected = id;
@@ -73,6 +78,118 @@ function renderMetrics() {
     return `<div><dt>${label}</dt><dd><strong>${right}${unit}</strong><span class="delta ${css}">${signed(d, precision)}${changeUnit}</span></dd>
       <span class="baseline-label">Baseline ${left}${unit}</span></div>`;
   }).join('');
+}
+
+function setJudgeText(id, text) {
+  $(id).textContent = text;
+}
+
+function clearJudgeTimers() {
+  judgeTimers.forEach(timer => clearTimeout(timer));
+  judgeTimers = [];
+}
+
+function setJudgeButtonRunning(running) {
+  const button = $('run-judge-demo');
+  button.disabled = running;
+  button.textContent = running ? 'Judge Demo Running' : 'Run 30s Judge Demo';
+}
+
+function setJudgeProofPhase(phase) {
+  const proof = $('judge-proof');
+  proof.classList.toggle('running', phase === 'running');
+  proof.classList.toggle('complete', phase === 'complete');
+}
+
+function resetJudgeProof() {
+  setJudgeText('judge-status', 'Replaying the real routing and optimizer model across all three synthetic cities.');
+  setJudgeText('judge-city', 'Starting');
+  setJudgeText('judge-coverage', 'Computing');
+  setJudgeText('judge-mean', 'Computing');
+  setJudgeText('judge-verdict', 'Computing');
+}
+
+function accessText(value) {
+  return `${n(value * 100, 1)}%`;
+}
+
+function judgeVerdict(before, after) {
+  const coverageDelta = (after.coverage - before.coverage) * 100;
+  const meanSaved = before.mean - after.mean;
+  const hospitalCount = after.hospitalOver.length;
+  if (hospitalCount) {
+    return `${hospitalCount} ${hospitalCount === 1 ? 'neighborhood remains' : 'neighborhoods remain'} over 45 min from hospital`;
+  }
+  if (after.inequality > before.inequality + 0.0005) {
+    return `Access ${signed(coverageDelta, 1)} pp, but the access Gini worsens`;
+  }
+  const timeText = meanSaved >= 0 ? `${n(meanSaved, 1)} min faster` : `${n(Math.abs(meanSaved), 1)} min slower`;
+  return `Access ${signed(coverageDelta, 1)} pp, mean trip ${timeText}`;
+}
+
+function renderJudgeResult(result, phase) {
+  if (!result) return;
+  const before = result.baseline.metrics;
+  const after = result.fit.result.metrics;
+  const coverage = `${accessText(before.coverage)} → ${accessText(after.coverage)}`;
+  const mean = `${n(before.mean, 1)} → ${n(after.mean, 1)} min`;
+  setJudgeText('judge-city', result.city.label);
+  if (phase === 'baseline') {
+    setJudgeText('judge-status', `${result.city.label}: baseline computed; exact search evaluated ${result.fit.evaluated} feasible fleet allocations.`);
+    setJudgeText('judge-coverage', accessText(before.coverage));
+    setJudgeText('judge-mean', `${n(before.mean, 1)} min`);
+    setJudgeText('judge-verdict', `Baseline access Gini ${n(before.inequality, 3)}`);
+    return;
+  }
+  setJudgeText('judge-coverage', coverage);
+  setJudgeText('judge-mean', mean);
+  if (phase === 'plan') {
+    setJudgeText('judge-status', `${result.city.label}: optimized plan uses the same bus and shelter budget.`);
+    setJudgeText('judge-verdict', `Gini ${n(before.inequality, 3)} → ${n(after.inequality, 3)}`);
+    return;
+  }
+  setJudgeText('judge-status', `${result.city.label}: proof verdict computed from the exact replay.`);
+  setJudgeText('judge-verdict', judgeVerdict(before, after));
+}
+
+function scheduleJudgeStep(delay, callback) {
+  judgeTimers.push(setTimeout(callback, delay));
+}
+
+function finishJudgeDemo() {
+  clearJudgeTimers();
+  judgeRunning = false;
+  setJudgeButtonRunning(false);
+  setJudgeProofPhase('complete');
+  setJudgeText('judge-status', 'Demo complete. Exact model replays finished for all three synthetic cities; the last verdict remains visible.');
+}
+
+function runJudgeDemo() {
+  if (judgeRunning) return;
+  clearJudgeTimers();
+  judgeRunning = true;
+  judgeResults = [];
+  setJudgeButtonRunning(true);
+  setJudgeProofPhase('running');
+  resetJudgeProof();
+  const demoOptions = { ...state.options };
+
+  CITIES.forEach((city, index) => {
+    const base = index * JUDGE_STAGE_MS;
+    scheduleJudgeStep(base, () => {
+      setJudgeText('judge-status', `${city.label}: starting the real routing model.`);
+      setJudgeText('judge-city', city.label);
+    });
+    scheduleJudgeStep(base + 100, () => {
+      const baseline = assess(city, city.baseline, demoOptions);
+      const fit = optimize(city, demoOptions);
+      judgeResults[index] = { city, baseline, fit };
+      renderJudgeResult(judgeResults[index], 'baseline');
+    });
+    scheduleJudgeStep(base + 3400, () => renderJudgeResult(judgeResults[index], 'plan'));
+    scheduleJudgeStep(base + 6700, () => renderJudgeResult(judgeResults[index], 'verdict'));
+  });
+  scheduleJudgeStep(JUDGE_TOTAL_MS, finishJudgeDemo);
 }
 
 function renderLayers() {
@@ -420,6 +537,7 @@ $('shades').addEventListener('change', event => {
   run({ recalculate: false });
 });
 $('optimize').addEventListener('click', () => run({ reset: true, recalculate: false }));
+$('run-judge-demo').addEventListener('click', runJudgeDemo);
 document.querySelectorAll('[data-layer]').forEach(button => button.addEventListener('click', () => {
   state.layer = button.dataset.layer;
   $('map-title').textContent = state.layer === 'change' ? 'Change in 30-minute access' : '30-minute access';

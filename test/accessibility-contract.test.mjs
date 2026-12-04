@@ -28,5 +28,5 @@ test('textual form controls use a WCAG non-text contrast border', () => {
 });
 
 test('the offline shell version advances with the control stylesheet', () => {
-  assert.ok(sw.includes("const VERSION = `${PREFIX}v9`;"));
+  assert.ok(sw.includes("const VERSION = `${PREFIX}v10`;"));
 });
